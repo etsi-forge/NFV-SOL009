@@ -1,0 +1,72 @@
+# =============================================================================
+# DOCX to OpenAPI Converter - Example Configuration
+# =============================================================================
+# docx_file, output_file, and dependency are set by the web UI file uploads.
+
+profile_id: sol013
+
+# --- Path Filtering ---
+# Restrict which paths to include (only paths starting with these prefixes)
+path_prefix: 
+  - /nfvmanologm/{apiMajorVersion}/log_jobs
+  - /nfvmanologm/{apiMajorVersion}/subscriptions
+  - /{apiName}
+
+# Strip these prefixes from path strings
+remove_path_prefix:
+  - /nfvmanologm/{apiMajorVersion}
+  - /{apiName}
+
+# Remove schemas/components not referenced anywhere in paths
+remove_unused_components: true
+
+# --- SOL013 foundation / dependency templating ---
+dependency:
+  - examples/sol_v541/SOL009/dependencies/gs_nfv-sol013v050302-clean_openapi.yaml
+import_dependency_paths: true
+
+apply_dependency_to_paths: true
+dependency_propagation_source: examples/sol_v541/depdendencies/SOL013/templated_sol013.yml
+dependency_propagation:
+  elements: [parameters, responses]
+  template:
+    path: /{apiName}/api_versions
+    method: get
+  overwrite_existing: false
+  exclude_paths: [/api_versions]
+  response_filter: error_only
+  method_aware: true
+
+extract_request_body_components: true
+# --- Error responses & headers ---
+include_unsupported_methods: false
+include_error_headers: true
+include_response_headers: true
+
+
+
+# --- OpenAPI Version & Servers ---
+openapi_version: 3.0.2
+servers:
+  - http://127.0.0.1/nfvmanologm/v1
+  - https://127.0.0.1/nfvmanologm/v1
+# --- Info / Metadata (OpenAPI headers) ---
+# Either set these directly, or use headers_file to load from another file
+headers_title: SOL009 - NFV-MANO Log Management interface
+headers_description: |
+  SOL009 - NFV-MANO Log Management interface
+  
+  IMPORTANT: Please note that this file might be not aligned to the current
+  version of the ETSI Group Specification it refers to. In case of
+  discrepancies the published ETSI Group Specification takes precedence.
+  
+  Please report bugs to https://forge.etsi.org/rep/nfv/SOL009/issues
+headers_version: "1.1.0-impl:etsi.org:ETSI_NFV_OpenAPI:1"
+headers_contact_name: NFV-SOL WG
+headers_licence_name: ETSI Forge copyright notice
+headers_licence_url: https://forge.etsi.org/etsi-forge-copyright-notice.txt
+headers_ext_docs_name: ETSI GS NFV-SOL 009 V5.4.1
+headers_ext_docs_url: https://www.etsi.org/deliver/etsi_gs/NFV-SOL/001_099/009/05.04.01_60/gs_NFV-SOL009v050401p.pdf
+
+# Alternative: load all headers from a file (overrides individual header fields if set)
+# headers_file: path/to/openapi_headers.yaml
